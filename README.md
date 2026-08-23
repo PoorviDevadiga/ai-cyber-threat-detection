@@ -699,3 +699,22 @@ The Spring Boot backend does not depend entirely on the ML service being availab
 If the Python ML service is unavailable, the deterministic rule engine continues to detect threats and calculate risk scores.
 
 This allows the security pipeline to continue operating even when the ML component is temporarily unavailable.
+
+## Explainable Risk Breakdown
+
+Each alert includes a structured breakdown of the factors that contributed to its risk score, combining signals from both the deterministic rule engine and the Random Forest ML model.
+
+The ML explanation uses the Random Forest's global feature importances together with the deviation of each input feature from a defined normal reference value. The resulting contribution score is used to rank the factors as HIGH, MEDIUM, or LOW impact.
+
+This is an approximation of feature-level explainability rather than a full SHAP-based per-prediction explanation. It gives security analysts visibility into why an event was considered suspicious instead of presenting only an opaque risk score.
+
+Example contributing factors include:
+
+- Failed login attempts
+- Requests per minute
+- Login hour
+- New IP address
+- New device
+- Location change
+
+The alert API exposes these factors through the `riskBreakdown` field.

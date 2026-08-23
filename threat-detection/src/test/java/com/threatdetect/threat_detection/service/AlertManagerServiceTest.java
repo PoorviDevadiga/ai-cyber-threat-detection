@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +26,8 @@ class AlertManagerServiceTest {
         AlertManagerService alertManagerService =
                 new AlertManagerService(
                         riskEngineService,
-                        alertRepository
+                        alertRepository,
+                        new ObjectMapper()
                 );
 
         Threat threat =
@@ -38,7 +40,11 @@ class AlertManagerServiceTest {
 
         threat.getClass();
 
-        alertManagerService.processThreat(threat);
+        alertManagerService.processThreat(
+                threat,
+                6,
+                null
+        );
 
         verify(alertRepository, times(1))
                 .save(any(Alert.class));
@@ -50,7 +56,8 @@ class AlertManagerServiceTest {
         AlertManagerService alertManagerService =
                 new AlertManagerService(
                         riskEngineService,
-                        alertRepository
+                        alertRepository,
+                        new ObjectMapper()
                 );
 
         Threat threat =
@@ -61,7 +68,11 @@ class AlertManagerServiceTest {
                         0.1
                 );
 
-        alertManagerService.processThreat(threat);
+        alertManagerService.processThreat(
+                threat,
+                1,
+                null
+        );
 
         verify(alertRepository, never())
                 .save(any(Alert.class));

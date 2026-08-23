@@ -54,6 +54,15 @@ print(confusion_matrix(y_test, rf_pred))
 
 # 6. Save the better-performing model
 joblib.dump(rf_model, "threat_model.pkl")
+
+# Save feature importances so the API can explain individual predictions
+feature_importances = dict(zip(FEATURES, rf_model.feature_importances_))
+joblib.dump(feature_importances, "feature_importances.pkl")
+
+print("\nFeature importances:")
+for feature, importance in sorted(feature_importances.items(), key=lambda x: -x[1]):
+    print(f"  {feature}: {importance:.4f}")
+    
 joblib.dump(FEATURES, "model_features.pkl")
 
 print("\nModel saved as threat_model.pkl")

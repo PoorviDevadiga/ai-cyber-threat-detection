@@ -87,6 +87,84 @@
             font-weight: bold;
         }
 
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge.HIGH {
+            background: #e74c3c33;
+            color: #e74c3c;
+        }
+
+        .badge.MEDIUM {
+            background: #f39c1233;
+            color: #f39c12;
+        }
+
+        .badge.LOW {
+            background: #2ecc7133;
+            color: #2ecc71;
+        }
+
+        .details-toggle {
+            background: none;
+            border: 1px solid #2a2d3a;
+            color: #555;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .details-toggle:hover {
+            border-color: #4a90d9;
+            color: #4a90d9;
+        }
+
+        .details-row td {
+            background: #f8f9fa;
+            padding: 0;
+        }
+
+        .details-panel {
+            padding: 16px;
+            display: none;
+        }
+
+        .details-panel.open {
+            display: block;
+        }
+
+        .factor-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        .factor-row:last-child {
+            border-bottom: none;
+        }
+
+        .factor-name {
+            color: #333;
+        }
+
+        .factor-source {
+            color: #777;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .factor-value {
+            color: #666;
+        }
+
         @media (max-width: 900px) {
             .cards {
                 grid-template-columns: repeat(2, 1fr);
@@ -168,6 +246,7 @@
             <th>Status</th>
             <th>Description</th>
             <th>Created At</th>
+            <th></th>
         </tr>
         </thead>
 
@@ -234,20 +313,47 @@
 
                 tableBody.innerHTML = "";
 
-                data.recentAlerts.forEach(alert => {
+                data.recentAlerts.forEach((alert, index) => {
+
+                    const rowId = "details-" + index;
 
                     const row = document.createElement("tr");
 
                     row.innerHTML = `
-                    <td>${alert.id}</td>
-                    <td>${alert.threatId}</td>
-                    <td>${alert.severity}</td>
-                    <td>${alert.status}</td>
-                    <td>${alert.description}</td>
-                    <td>${alert.createdAt}</td>
-                `;
+                        <td>${alert.id}</td>
+                        <td>${alert.threatId}</td>
+                        <td>
+                            <span class="badge ${alert.severity}">
+                                ${alert.severity}
+                            </span>
+                        </td>
+                        <td>${alert.status}</td>
+                        <td>${alert.description}</td>
+                        <td>${alert.createdAt}</td>
+                        <td>
+                            <button
+                                class="details-toggle"
+                                onclick="toggleDetails('${rowId}')">
+                                Details
+                            </button>
+                        </td>
+                    `;
 
-                    tableBody.appendChild(row);
+                                    tableBody.appendChild(row);
+
+                                    const detailsRow = document.createElement("tr");
+
+                                    detailsRow.className = "details-row";
+
+                                    detailsRow.innerHTML = `
+                        <td colspan="7">
+                            <div class="details-panel" id="${rowId}">
+                                ${buildFactorsHtml(alert.riskBreakdown)}
+                            </div>
+                        </td>
+                    `;
+
+                    tableBody.appendChild(detailsRow);
                 });
             })
             .catch(error => {
@@ -257,6 +363,88 @@
 
                 document.getElementById("alertsTableBody").innerHTML = "";
             });
+    }
+
+    function buildFactorsHtml(riskBreakdownJson) {
+
+        if (!riskBreakdownJson) {
+            return `<p style="color:#777;">
+            No breakdown available for this alert.
+        </p>`;
+        }
+
+        let factors;
+
+        try {
+            // Backend now returns riskBreakdown as an actual JSON array.
+            // This also supports older alerts where it may still be a string.
+            factors =
+                typeof riskBreakdownJson === "string"
+                    ? JSON.parse(riskBreakdownJson)
+                    : riskBreakdownJson;
+
+        } catch (e) {
+            return `<p style="color:#777;">
+            Could not parse breakdown data.
+        </p>`;
+        }
+
+        if (!factors || factors.length === 0) {
+            return `<p style="color:#777;">
+            No contributing factors recorded.
+        </p>`;
+        }
+
+        return factors.map(f => {
+
+            const source =
+                f.source === "rule_engine"
+                    ? "Rule Engine"
+                    : "ML Model";
+
+            const extra =
+                f.contribution !== undefined
+                    ? ` (importance: ${f.modelImportance})`
+                    : "";
+
+            return `
+            <div class="factor-row">
+
+                <div>
+                    <span class="factor-name">
+                        ${f.feature}
+                    </span>
+
+                    <span class="factor-source">
+                        ${source}${extra}
+                    </span>
+                </div>
+
+                <div>
+                    <span class="factor-value">
+                        value: ${f.value}
+                    </span>
+
+                    <span
+                        class="badge ${f.impact}"
+                        style="margin-left:8px;">
+                        ${f.impact}
+                    </span>
+                </div>
+
+            </div>
+        `;
+
+        }).join("");
+    }
+
+
+    function toggleDetails(rowId) {
+
+        const panel =
+            document.getElementById(rowId);
+
+        panel.classList.toggle("open");
     }
 
 </script>

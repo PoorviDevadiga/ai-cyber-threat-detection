@@ -76,7 +76,11 @@ public class RuleEngineService {
 
             Threat savedThreat = threatRepository.save(threat);
 
-            alertManagerService.processThreat(savedThreat);
+            alertManagerService.processThreat(
+                    savedThreat,
+                    failureCount,
+                    mlResult.map(MLPredictionResponse::getContributing_factors).orElse(null)
+            );
         }
     }
 
