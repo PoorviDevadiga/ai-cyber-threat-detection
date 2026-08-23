@@ -1,0 +1,17 @@
+# Java / Maven
+threat-detection/target/
+threat-detection/.idea/
+threat-detection/*.iml
+
+# Python
+threat-detection-ml/venv/
+threat-detection-ml/__pycache__/
+threat-detection-ml/*.pkl
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / tooling metadata
+.idea/
+.sf/

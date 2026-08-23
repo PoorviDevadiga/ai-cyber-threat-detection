@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Detection Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px 18px;
+            cursor: pointer;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .card p {
+            font-size: 28px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        #message {
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Threat Detection Security Dashboard</h1>
+
+    <div class="login-box">
+        <h2>Login</h2>
+
+        <input
+                type="text"
+                id="username"
+                placeholder="Username"
+        >
+
+        <input
+                type="password"
+                id="password"
+                placeholder="Password"
+        >
+
+        <button onclick="login()">
+            Login
+        </button>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Events</h3>
+            <p id="totalEvents">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Threats</h3>
+            <p id="totalThreats">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Alerts</h3>
+            <p id="totalAlerts">0</p>
+        </div>
+
+        <div class="card">
+            <h3>High Severity</h3>
+            <p id="highSeverityCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Medium Severity</h3>
+            <p id="mediumSeverityCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Low Severity</h3>
+            <p id="lowSeverityCount">0</p>
+        </div>
+
+    </div>
+
+    <h2>Recent Alerts</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Threat ID</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Created At</th>
+        </tr>
+        </thead>
+
+        <tbody id="alertsTableBody">
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+
+    function login() {
+
+        const username =
+            document.getElementById("username").value;
+
+        const password =
+            document.getElementById("password").value;
+
+        const credentials =
+            btoa(username + ":" + password);
+
+        fetch("/security/dashboard/summary", {
+            method: "GET",
+            headers: {
+                "Authorization": "Basic " + credentials
+            }
+        })
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Login failed or insufficient role"
+                    );
+                }
+
+                return response.json();
+            })
+            .then(data => {
+
+                document.getElementById("message").textContent =
+                    "Dashboard loaded successfully.";
+
+                document.getElementById("totalEvents").textContent =
+                    data.totalEvents;
+
+                document.getElementById("totalThreats").textContent =
+                    data.totalThreats;
+
+                document.getElementById("totalAlerts").textContent =
+                    data.totalAlerts;
+
+                document.getElementById("highSeverityCount").textContent =
+                    data.highSeverityCount;
+
+                document.getElementById("mediumSeverityCount").textContent =
+                    data.mediumSeverityCount;
+
+                document.getElementById("lowSeverityCount").textContent =
+                    data.lowSeverityCount;
+
+                const tableBody =
+                    document.getElementById("alertsTableBody");
+
+                tableBody.innerHTML = "";
+
+                data.recentAlerts.forEach(alert => {
+
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                    <td>${alert.id}</td>
+                    <td>${alert.threatId}</td>
+                    <td>${alert.severity}</td>
+                    <td>${alert.status}</td>
+                    <td>${alert.description}</td>
+                    <td>${alert.createdAt}</td>
+                `;
+
+                    tableBody.appendChild(row);
+                });
+            })
+            .catch(error => {
+
+                document.getElementById("message").textContent =
+                    error.message;
+
+                document.getElementById("alertsTableBody").innerHTML = "";
+            });
+    }
+
+</script>
+
+</body>
+</html>
